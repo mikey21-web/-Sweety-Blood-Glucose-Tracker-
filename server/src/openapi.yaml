@@ -1,0 +1,375 @@
+openapi: 3.0.3
+info:
+  title: Sweety API
+  version: 1.0.0
+  description: >
+    Blood glucose tracking API. All protected routes use a Bearer JWT obtained
+    from /auth/register or /auth/login.
+servers:
+  - url: /api
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      security: []
+      summary: Liveness probe
+      responses:
+        '200': { description: OK }
+  /auth/register:
+    post:
+      security: []
+      summary: Create an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                role: { type: string, enum: [patient, doctor] }
+      responses:
+        '201': { description: Token and user }
+        '400': { description: Validation error }
+        '409': { description: Email already registered }
+  /auth/login:
+    post:
+      security: []
+      summary: Log in (send `code` when 2FA is enabled)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+                code: { type: string, description: TOTP code when 2FA is enabled }
+      responses:
+        '200': { description: Token and user }
+        '401': { description: Invalid credentials or a required 2FA code }
+  /auth/logout:
+    post:
+      summary: Revoke the current session
+      responses:
+        '204': { description: Logged out }
+  /auth/me:
+    get:
+      summary: Current user
+      responses:
+        '200': { description: The user }
+  /profile:
+    get:
+      summary: Profile, preferences and linked doctors
+      responses:
+        '200': { description: Profile }
+    put:
+      summary: Update name, unit, target range, alert and reminder settings
+      responses:
+        '200': { description: Updated profile }
+    delete:
+      summary: Delete the account (password required)
+      responses:
+        '204': { description: Deleted }
+  /profile/password:
+    put:
+      summary: Change the password
+      responses:
+        '200': { description: Updated }
+  /profile/sessions:
+    get:
+      summary: List active sessions
+      responses:
+        '200': { description: Sessions }
+    delete:
+      summary: Revoke all other sessions
+      responses:
+        '200': { description: Revoked count }
+  /profile/2fa/setup:
+    post:
+      summary: Start TOTP setup (returns secret, otpauth URL and QR data URL)
+      responses:
+        '200': { description: Setup payload }
+  /profile/2fa/enable:
+    post:
+      summary: Confirm TOTP and enable 2FA
+      responses:
+        '200': { description: Enabled }
+  /profile/2fa/disable:
+    post:
+      summary: Disable 2FA (password required)
+      responses:
+        '200': { description: Disabled }
+  /readings:
+    get:
+      summary: List own readings (date/from/to/slot filters, page/limit)
+      parameters:
+        - { name: date, in: query, schema: { type: string, format: date } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - { name: slot, in: query, schema: { type: string, enum: [morning, after_breakfast, after_lunch, after_dinner] } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+      responses:
+        '200': { description: Paginated readings }
+    post:
+      summary: Add a reading
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [date, slot, value]
+              properties:
+                date: { type: string, format: date }
+                slot: { type: string, enum: [morning, after_breakfast, after_lunch, after_dinner] }
+                value: { type: integer, minimum: 40, maximum: 600 }
+                notes: { type: string, maxLength: 280 }
+      responses:
+        '201': { description: Created }
+        '400': { description: Validation error }
+  /readings/{id}:
+    put:
+      summary: Update a reading
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Updated }
+        '404': { description: Not found }
+    delete:
+      summary: Delete a reading
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '204': { description: Deleted }
+  /readings/export.csv:
+    get:
+      summary: Export readings as CSV
+      responses:
+        '200': { description: CSV file }
+  /reports/{type}:
+    get:
+      summary: Daily, month-to-date or monthly report
+      parameters:
+        - { name: type, in: path, required: true, schema: { type: string, enum: [daily, month-to-date, monthly] } }
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200': { description: Report }
+  /analytics/metrics:
+    get:
+      summary: Clinical metrics (average, GMI, CV, GRI, TIR, MAGE, percentiles)
+      parameters:
+        - { name: days, in: query, schema: { type: integer, minimum: 7, maximum: 180, default: 30 } }
+      responses:
+        '200': { description: Metrics }
+  /analytics/agp:
+    get:
+      summary: 24-hour AGP percentile bands
+      responses:
+        '200': { description: AGP }
+  /analytics/insights:
+    get:
+      summary: Rule-based insights
+      responses:
+        '200': { description: Insights }
+  /analytics/episodes:
+    get:
+      summary: Detected low/high episodes
+      responses:
+        '200': { description: Episodes }
+  /analytics/forecast:
+    get:
+      summary: Short trend projection (informational)
+      responses:
+        '200': { description: Forecast }
+  /analytics/iob:
+    get:
+      summary: Estimated insulin/carbs on board (informational)
+      responses:
+        '200': { description: IOB/COB }
+  /analytics/heatmap:
+    get:
+      summary: Daily activity heatmap
+      responses:
+        '200': { description: Cells }
+  /analytics/achievements:
+    get:
+      summary: Badges and streaks
+      responses:
+        '200': { description: Achievements }
+  /events:
+    get:
+      summary: List treatments and events
+      responses:
+        '200': { description: Events }
+    post:
+      summary: Add a treatment or event
+      responses:
+        '201': { description: Created }
+  /labs:
+    get:
+      summary: Lab results with latest values and GMI comparison
+      responses:
+        '200': { description: Labs }
+    post:
+      summary: Add a lab result
+      responses:
+        '201': { description: Created }
+  /reminders:
+    get:
+      summary: List reminders
+      responses:
+        '200': { description: Reminders }
+    post:
+      summary: Create a reminder
+      responses:
+        '201': { description: Created }
+  /alerts:
+    get:
+      summary: Current alert evaluation for the latest glucose
+      responses:
+        '200': { description: Alerts }
+  /alerts/notifications:
+    get:
+      summary: Notification inbox
+      responses:
+        '200': { description: Notifications }
+  /cgm:
+    get:
+      summary: Imported CGM entries
+      responses:
+        '200': { description: Entries }
+    delete:
+      summary: Delete all CGM data
+      responses:
+        '200': { description: Deleted count }
+  /cgm/import:
+    post:
+      summary: Import CGM data (csv, nightscout or apple-health)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                source: { type: string, enum: [csv, nightscout, apple-health] }
+                csv: { type: string }
+                xml: { type: string }
+                url: { type: string }
+                token: { type: string }
+      responses:
+        '201': { description: Import summary }
+  /cgm/sources:
+    get:
+      summary: Live sync sources
+      responses:
+        '200': { description: Sources }
+    post:
+      summary: Add a Nightscout sync source
+      responses:
+        '201': { description: Created }
+  /cgm/sources/{id}/sync:
+    post:
+      summary: Sync one source now
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Import summary }
+  /clinics:
+    post:
+      summary: Create a clinic (you become admin)
+      responses:
+        '201': { description: Created }
+  /clinics/join:
+    post:
+      summary: Join a clinic by code (doctors)
+      responses:
+        '201': { description: Joined }
+  /clinics/mine:
+    get:
+      summary: Clinics you belong to
+      responses:
+        '200': { description: Clinics }
+  /clinics/link:
+    post:
+      summary: Patient links to a clinic by code
+      responses:
+        '201': { description: Linked }
+  /clinics/{id}:
+    get:
+      summary: Clinic details, members and patients
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Clinic }
+  /clinics/{id}/patients:
+    get:
+      summary: Clinic patient list with risk flags
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Patients }
+  /clinics/{id}/patients/{patientId}/reports/{type}:
+    get:
+      summary: A clinic patient's report (audited)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: patientId, in: path, required: true, schema: { type: integer } }
+        - { name: type, in: path, required: true, schema: { type: string, enum: [daily, month-to-date, monthly] } }
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200': { description: Report }
+  /coach/ask:
+    post:
+      summary: Ask the data coach a question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: { type: string, maxLength: 500 }
+      responses:
+        '200': { description: Answer }
+  /meals/estimate:
+    post:
+      summary: Estimate carbs from a meal description
+      responses:
+        '200': { description: Estimate }
+  /export/json:
+    get:
+      summary: Full data export
+      responses:
+        '200': { description: JSON export }
+  /export/fhir:
+    get:
+      summary: FHIR R4 bundle export
+      responses:
+        '200': { description: FHIR bundle }
+  /export/agp.pdf:
+    get:
+      summary: AGP PDF report
+      responses:
+        '200': { description: PDF }
+  /metrics:
+    get:
+      security: []
+      summary: Prometheus-style request counters
+      responses:
+        '200': { description: Metrics text }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
