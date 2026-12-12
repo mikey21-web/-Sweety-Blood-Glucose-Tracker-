@@ -1,0 +1,39 @@
+{
+  "name": "sweety-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sweety API - blood glucose tracking (Express + PostgreSQL)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "db:setup": "node src/setup-db.js",
+    "seed": "node src/seed.js",
+    "worker": "node src/jobs/worker.js",
+    "worker:once": "node src/jobs/worker.js --run-now",
+    "test": "jest --runInBand"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "bullmq": "^6.7.14",
+    "compression": "^1.8.2",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "ioredis": "^6.1.1",
+    "jsonwebtoken": "^9.0.3",
+    "nodemailer": "^10.6.6",
+    "pdf-lib": "^1.17.1",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "redis": "^6.4.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "jest": "^30.5.2",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2"
+  }
+}
