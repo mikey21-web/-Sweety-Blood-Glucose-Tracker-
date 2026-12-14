@@ -2575,3 +2575,22 @@ textarea:focus-visible {
     font-size: 0.8rem;
   }
 }
+
+/* ---- hidden scrollbars (content still scrolls) ---- */
+
+html,
+.mobile-nav,
+.dashboard-tabs,
+.table-wrap,
+.hour-strip {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+.mobile-nav::-webkit-scrollbar,
+.dashboard-tabs::-webkit-scrollbar,
+.table-wrap::-webkit-scrollbar,
+.hour-strip::-webkit-scrollbar {
+  display: none;
+}
