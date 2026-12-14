@@ -1,3 +1,5 @@
+const PILLS = { danger: 'Attention', warn: 'Watch', good: 'Working', info: 'Note' };
+
 export default function InsightsList({ insights }) {
   return (
     <section className="card insights-card">
@@ -19,7 +21,12 @@ export default function InsightsList({ insights }) {
             <li key={insight.id} className={`insight ${insight.tone}`}>
               <span className="insight-dot" aria-hidden="true" />
               <div>
-                <strong>{insight.title}</strong>
+                <div className="insight-head">
+                  <strong>{insight.title}</strong>
+                  <span className={`insight-pill ${insight.tone}`}>
+                    {PILLS[insight.tone] || 'Note'}
+                  </span>
+                </div>
                 <p className="muted">{insight.detail}</p>
               </div>
             </li>

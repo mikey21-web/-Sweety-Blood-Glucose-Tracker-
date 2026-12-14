@@ -112,6 +112,17 @@ async function seed() {
     { days: 3, type: 'medication', time: '09:00', amount: 500, unit: 'mg', notes: 'Metformin' },
     { days: 4, type: 'weight', time: '07:30', amount: 72.5, unit: 'kg', notes: null },
   ];
+
+  // A recent bolus so "On board" shows active insulin instead of an empty card.
+  const minutesAgo = (minutes) => {
+    const when = new Date(Date.now() - minutes * 60000);
+    return `${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}`;
+  };
+  events.push(
+    { days: 0, type: 'insulin', time: minutesAgo(50), amount: 4, unit: 'units', notes: 'Lunch bolus' },
+    { days: 0, type: 'carbs', time: minutesAgo(45), amount: 45, unit: 'g', notes: 'Lunch' }
+  );
+
   for (const event of events) {
     await pool.query(
       `INSERT INTO events (user_id, event_type, event_date, event_time, amount, unit, notes)
@@ -119,6 +130,38 @@ async function seed() {
       [patientId, event.type, daysAgoISO(event.days), event.time, event.amount, event.unit, event.notes]
     );
   }
+
+  const labs = [
+    { days: 5, type: 'HbA1c', value: 6.4, unit: '%', notes: 'Quarterly check' },
+    { days: 5, type: 'LDL', value: 96, unit: 'mg/dl', notes: null },
+    { days: 5, type: 'Creatinine', value: 0.9, unit: 'mg/dl', notes: null },
+    { days: 12, type: 'Blood pressure', value: 118, unit: 'mmHg', notes: 'Systolic' },
+    { days: 2, type: 'Ketones', value: 0.2, unit: 'mmol/L', notes: null },
+    { days: 1, type: 'Weight', value: 72.4, unit: 'kg', notes: null },
+  ];
+  for (const lab of labs) {
+    await pool.query(
+      `INSERT INTO lab_results (user_id, result_date, test_type, value, unit, notes)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [patientId, daysAgoISO(lab.days), lab.type, lab.value, lab.unit, lab.notes]
+    );
+  }
+
+  await pool.query(
+    `INSERT INTO reminders (user_id, kind, label, time_of_day) VALUES
+     ($1, 'reading', 'Morning reading', '08:00'),
+     ($1, 'reading', 'After dinner reading', '20:30'),
+     ($1, 'medication', 'Metformin', '09:00')`,
+    [patientId]
+  );
+
+  await pool.query(
+    `INSERT INTO notifications (user_id, kind, title, body) VALUES
+     ($1, 'reminder', 'Morning reading due', 'Log your fasting glucose.'),
+     ($1, 'reminder', 'After dinner reading due', 'Log your after dinner glucose.'),
+     ($1, 'alert', 'Low reading flagged', 'A recent reading was below your low alert threshold.')`,
+    [patientId]
+  );
 
   await pool.query(
     `INSERT INTO follower_links (patient_id, label, token)

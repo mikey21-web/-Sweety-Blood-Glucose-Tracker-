@@ -1,11 +1,11 @@
 import { formatGlucose } from '../utils.js';
 
 const BUCKETS = [
-  { key: 'veryLow', label: 'Very low', className: 'seg-very-low', goal: 'goal <1%' },
-  { key: 'low', label: 'Low', className: 'seg-low', goal: 'goal <4%' },
-  { key: 'inRange', label: 'In range', className: 'seg-in', goal: 'goal >70%' },
-  { key: 'high', label: 'High', className: 'seg-high', goal: 'goal <25%' },
-  { key: 'veryHigh', label: 'Very high', className: 'seg-very-high', goal: 'goal <5%' },
+  { key: 'veryLow', label: 'Very low', className: 'seg-very-low', goal: 'goal <1%', met: (v) => v <= 1 },
+  { key: 'low', label: 'Low', className: 'seg-low', goal: 'goal <4%', met: (v) => v <= 4 },
+  { key: 'inRange', label: 'In range', className: 'seg-in', goal: 'goal >70%', met: (v) => v >= 70 },
+  { key: 'high', label: 'High', className: 'seg-high', goal: 'goal <25%', met: (v) => v <= 25 },
+  { key: 'veryHigh', label: 'Very high', className: 'seg-very-high', goal: 'goal <5%', met: (v) => v <= 5 },
 ];
 
 export default function TimeInRangeBar({ summary, target, unit }) {
@@ -48,7 +48,9 @@ export default function TimeInRangeBar({ summary, target, unit }) {
               <span key={bucket.key} className="tir-legend-item">
                 <span className={`tir-dot ${bucket.className}`} aria-hidden="true" />
                 {bucket.label} {tir.percent[bucket.key]}%
-                <span className="muted">({bucket.goal})</span>
+                <span className={bucket.met(tir.percent[bucket.key]) ? 'tir-goal ok' : 'tir-goal over'}>
+                  ({bucket.goal})
+                </span>
               </span>
             ))}
           </div>

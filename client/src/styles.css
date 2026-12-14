@@ -851,7 +851,7 @@ textarea:focus-visible {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .charts {
@@ -2399,4 +2399,10 @@ textarea:focus-visible {
 
 .status-warn .status-dot {
   background: var(--high);
+}
+
+/* Stretched cards: let empty states breathe in the middle instead of clinging to the top. */
+.layout > .card > .empty {
+  place-content: center;
+  min-height: 120px;
 }
