@@ -23,6 +23,7 @@ import CoachPanel from '../components/CoachPanel.jsx';
 import LabResults from '../components/LabResults.jsx';
 import OnboardingCard from '../components/OnboardingCard.jsx';
 import SlotProgress from '../components/SlotProgress.jsx';
+import TodayHero from '../components/TodayHero.jsx';
 
 const EMPTY_ANALYTICS = { metrics: null, agp: null, insights: null, heatmap: null, achievements: null };
 
@@ -132,6 +133,8 @@ export default function Dashboard({ user, onLogout }) {
       <AlertsBanner refreshKey={version} />
 
       {!loading && !hasData && <OnboardingCard onStartLogging={focusForm} />}
+
+      {hasData && <TodayHero unit={unit} summary={metrics?.summary} />}
 
       <div className="layout">
         <section className="card day-panel" id="log-reading">
