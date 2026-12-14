@@ -50,8 +50,8 @@ export default function ForecastCard({ unit, refreshKey }) {
               <span className="stat-label">Latest</span>
               <span className="metric-value">{formatGlucose(data.lastValue, unit)}</span>
             </div>
-            <span className={`forecast-arrow ${data.slopePerMin > 0 ? 'up' : data.slopePerMin < 0 ? 'down' : 'flat'}`} aria-hidden="true">
-              {data.slopePerMin > 0 ? '↗' : data.slopePerMin < 0 ? '↘' : '→'}
+            <span className={`forecast-trend ${data.slopePerMin > 0 ? 'up' : data.slopePerMin < 0 ? 'down' : 'flat'}`}>
+              {data.slopePerMin > 0 ? 'Rising' : data.slopePerMin < 0 ? 'Falling' : 'Steady'}
             </span>
             <div>
               <span className="stat-label">In 30 min</span>

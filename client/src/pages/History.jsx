@@ -87,17 +87,17 @@ export default function History({ user, onLogout }) {
 
   return (
     <div className="page-panel">
-      <section className="card">
-        <div className="page-head">
-          <div>
-            <h2>Reading history</h2>
-            <p className="muted small">Filter, page through and export your readings.</p>
-          </div>
-          <button type="button" className="btn" onClick={handleExport}>
-            Export CSV
-          </button>
+      <div className="page-head">
+        <div>
+          <h2>Reading history</h2>
+          <p className="muted small">Filter, page through and export your readings.</p>
         </div>
+        <button type="button" className="btn" onClick={handleExport}>
+          Export CSV
+        </button>
+      </div>
 
+      <section className="card">
         <div className="filter-row">
           <label className="field">
             <span>From</span>
@@ -130,8 +130,19 @@ export default function History({ user, onLogout }) {
           <p className="muted">Loading readings…</p>
         ) : data.readings.length === 0 ? (
           <div className="empty">
-            <p>No readings match these filters.</p>
-            <p className="muted">Try a wider date range.</p>
+            {filters.from || filters.to || filters.slot ? (
+              <>
+                <p>No readings match these filters.</p>
+                <p className="muted">Try a wider date range or clear the time slot.</p>
+              </>
+            ) : (
+              <>
+                <p>You have not logged any readings yet.</p>
+                <p className="muted">
+                  Go to Today, pick a time slot and enter your first glucose value.
+                </p>
+              </>
+            )}
           </div>
         ) : (
           <div className="table-wrap">

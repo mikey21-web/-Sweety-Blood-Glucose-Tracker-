@@ -183,7 +183,7 @@ export default function ImportExport({ onLogout }) {
         <section className="card">
           <h3>Export your data</h3>
           <p className="muted small">
-            Everything here belongs to you: readings, treatments, CGM entries, in open formats.
+            Your readings, treatments and CGM entries, in open formats.
           </p>
 
           <div className="export-buttons">

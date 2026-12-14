@@ -219,16 +219,17 @@ export default function Profile({ user, onUserUpdate, onLogout }) {
 
   return (
     <div className="page-panel narrow">
-      <section className="card">
-        <div className="page-head">
-          <div>
-            <h2>Profile</h2>
-            <p className="muted small">
-              {profile.email} · {profile.role === 'doctor' ? 'Doctor account' : 'Patient account'}
-            </p>
-          </div>
+      <div className="page-head">
+        <div>
+          <h2>Profile</h2>
+          <p className="muted small">
+            {profile.email} · {profile.role === 'doctor' ? 'Doctor account' : 'Patient account'}
+          </p>
         </div>
+      </div>
 
+      <section className="card">
+        <h3>Your details</h3>
         <form className="form" onSubmit={handleSaveDetails}>
           <label className="field">
             <span>Name</span>
@@ -498,17 +499,11 @@ export default function Profile({ user, onUserUpdate, onLogout }) {
         )}
       </section>
 
-      <section className="card">
-        <TwoFactorCard enabled={profile.twoFactorEnabled} onChange={loadProfile} />
-      </section>
+      <TwoFactorCard enabled={profile.twoFactorEnabled} onChange={loadProfile} />
 
-      <section className="card">
-        <SessionsCard />
-      </section>
+      <SessionsCard />
 
-      <section className="card">
-        <RemindersCard />
-      </section>
+      <RemindersCard />
 
       <section className="card danger-zone">
         <h3>Delete account</h3>
