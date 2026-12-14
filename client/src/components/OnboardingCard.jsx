@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 
-export default function OnboardingCard({ onStartLogging }) {
+export default function OnboardingCard({ onStartLogging, onOpenTab }) {
   return (
     <section className="card onboarding" aria-labelledby="onboarding-title">
       <div className="onboarding-head">
@@ -51,6 +51,32 @@ export default function OnboardingCard({ onStartLogging }) {
           </Link>
         </li>
       </ol>
+
+      {onOpenTab && (
+        <div className="onboarding-map">
+          <p className="muted small">What fills in as you log:</p>
+          <div className="onboarding-links">
+            <button type="button" className="onboarding-link" onClick={() => onOpenTab('trends')}>
+              <strong>Trends</strong>
+              <span className="muted small">
+                AGP profile, time in range, streaks and plain-language insights.
+              </span>
+            </button>
+            <button type="button" className="onboarding-link" onClick={() => onOpenTab('reports')}>
+              <strong>Reports</strong>
+              <span className="muted small">
+                Daily, month-to-date and last-month summaries your doctor can read.
+              </span>
+            </button>
+            <button type="button" className="onboarding-link" onClick={() => onOpenTab('care')}>
+              <strong>Care</strong>
+              <span className="muted small">
+                Treatments, insulin on board, labs, coach, and doctor or caregiver sharing.
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

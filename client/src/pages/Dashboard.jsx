@@ -157,7 +157,9 @@ export default function Dashboard({ user, onLogout }) {
         <>
           <AlertsBanner refreshKey={version} />
 
-          {!loading && !hasData && <OnboardingCard onStartLogging={focusForm} />}
+          {!loading && !hasData && (
+            <OnboardingCard onStartLogging={focusForm} onOpenTab={setTab} />
+          )}
 
           {hasData && <TodayHero unit={unit} summary={metrics?.summary} />}
 
