@@ -2478,3 +2478,100 @@ textarea:focus-visible {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* ---- mobile pass ---- */
+
+@media (max-width: 900px) {
+  .auth-split {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .auth-hero {
+    padding: 1.5rem 1.4rem;
+    gap: 1rem;
+  }
+
+  .auth-hero h1 {
+    font-size: clamp(1.6rem, 6vw, 2.2rem);
+  }
+
+  .auth-panel {
+    padding: 1.6rem 1.2rem 3rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 1rem 0.9rem 2rem;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+
+  .dashboard-tabs {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .dashboard-tab {
+    flex: 1;
+    padding: 7px 10px;
+    white-space: nowrap;
+  }
+
+  .hero-main {
+    gap: 1rem;
+  }
+
+  .hero-stats {
+    gap: 1.1rem;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .hero-spark {
+    width: 100%;
+    max-width: 260px;
+    height: 48px;
+  }
+
+  .day-panel {
+    gap: 14px;
+  }
+
+  .onboarding-head {
+    flex-direction: column;
+  }
+
+  .overview-head {
+    align-items: flex-start;
+  }
+
+  .reading-item {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-value {
+    font-size: 1.9rem;
+  }
+
+  .hero-chip {
+    font-size: 0.66rem;
+  }
+
+  .metric-value {
+    font-size: 1.15rem;
+  }
+
+  .mobile-nav {
+    padding: 0.4rem 0.6rem;
+  }
+
+  .data-table {
+    font-size: 0.8rem;
+  }
+}
