@@ -9,8 +9,11 @@ export default function ReadingList({ readings, loading, editingId, onEdit, onDe
 
       {!loading && readings.length === 0 && (
         <div className="empty">
-          <p>No readings for this day yet.</p>
-          <p className="muted">Add your first one above.</p>
+          <p>Nothing logged for this day yet.</p>
+          <p className="muted">
+            Pick a slot above, enter your glucose value and press “Add reading”. Four slots are
+            available: morning, after breakfast, after lunch and after dinner.
+          </p>
         </div>
       )}
 

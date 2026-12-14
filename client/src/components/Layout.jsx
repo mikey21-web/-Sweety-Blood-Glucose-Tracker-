@@ -40,7 +40,6 @@ export default function Layout({ user, onLogout }) {
           <span className="brand-mark">S</span>
           <div className="brand-text">
             <span className="brand-name">Sweety</span>
-            <span className="brand-tag">glucose, gently</span>
           </div>
         </div>
 

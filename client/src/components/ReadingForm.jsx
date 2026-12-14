@@ -2,12 +2,29 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { SLOTS } from '../utils.js';
 
-export default function ReadingForm({ date, editing, onSaved, onCancelEdit }) {
-  const [slot, setSlot] = useState(SLOTS[0].key);
+function firstEmptySlot(readings) {
+  const filled = new Set(readings.map((reading) => reading.slot));
+  return SLOTS.find((slot) => !filled.has(slot.key))?.key || SLOTS[0].key;
+}
+
+export default function ReadingForm({ date, editing, readings = [], pickedSlot, onSaved, onCancelEdit }) {
+  const [slot, setSlot] = useState(pickedSlot || firstEmptySlot(readings));
   const [value, setValue] = useState('');
   const [notes, setNotes] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const filledKey = readings
+    .map((reading) => reading.slot)
+    .sort()
+    .join(',');
+
+  useEffect(() => {
+    if (editing) return;
+    setSlot(pickedSlot || firstEmptySlot(readings));
+    // Reset only when the day or the set of logged slots changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date, filledKey, pickedSlot, editing]);
 
   useEffect(() => {
     if (editing) {
@@ -19,7 +36,7 @@ export default function ReadingForm({ date, editing, onSaved, onCancelEdit }) {
   }, [editing]);
 
   function reset() {
-    setSlot(SLOTS[0].key);
+    setSlot(firstEmptySlot(readings));
     setValue('');
     setNotes('');
     setError('');
@@ -58,17 +75,22 @@ export default function ReadingForm({ date, editing, onSaved, onCancelEdit }) {
         <label className="field">
           <span>Time slot</span>
           <select value={slot} onChange={(event) => setSlot(event.target.value)}>
-            {SLOTS.map((option) => (
-              <option key={option.key} value={option.key}>
-                {option.label}
-              </option>
-            ))}
+            {SLOTS.map((option) => {
+              const taken = !editing && readings.some((reading) => reading.slot === option.key);
+              return (
+                <option key={option.key} value={option.key} disabled={taken && option.key !== slot}>
+                  {option.label}
+                  {taken && option.key !== slot ? ' (logged)' : ''}
+                </option>
+              );
+            })}
           </select>
         </label>
 
         <label className="field">
           <span>Glucose value (mg/dl)</span>
           <input
+            id="glucose-value-input"
             type="number"
             inputMode="numeric"
             min="40"

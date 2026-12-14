@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { todayISO } from '../utils.js';
+import { formatDisplayDate, todayISO } from '../utils.js';
 import ReadingForm from '../components/ReadingForm.jsx';
 import ReadingList from '../components/ReadingList.jsx';
 import ReportCard from '../components/ReportCard.jsx';
@@ -21,6 +21,8 @@ import IobCard from '../components/IobCard.jsx';
 import Timeline from '../components/Timeline.jsx';
 import CoachPanel from '../components/CoachPanel.jsx';
 import LabResults from '../components/LabResults.jsx';
+import OnboardingCard from '../components/OnboardingCard.jsx';
+import SlotProgress from '../components/SlotProgress.jsx';
 
 const EMPTY_ANALYTICS = { metrics: null, agp: null, insights: null, heatmap: null, achievements: null };
 
@@ -31,6 +33,7 @@ export default function Dashboard({ user, onLogout }) {
   const [reports, setReports] = useState(null);
   const [analytics, setAnalytics] = useState(EMPTY_ANALYTICS);
   const [editing, setEditing] = useState(null);
+  const [pickedSlot, setPickedSlot] = useState(null);
   const [version, setVersion] = useState(0);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -38,6 +41,7 @@ export default function Dashboard({ user, onLogout }) {
 
   useEffect(() => {
     setEditing(null);
+    setPickedSlot(null);
   }, [date]);
 
   useEffect(() => {
@@ -91,6 +95,23 @@ export default function Dashboard({ user, onLogout }) {
     setVersion((current) => current + 1);
   }
 
+  function focusForm() {
+    document.getElementById('glucose-value-input')?.focus();
+    document.getElementById('log-reading')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function handlePickSlot(slotKey) {
+    const existing = readings.find((reading) => reading.slot === slotKey);
+    if (existing) {
+      setEditing(existing);
+      setPickedSlot(null);
+    } else {
+      setEditing(null);
+      setPickedSlot(slotKey);
+    }
+    focusForm();
+  }
+
   async function handleDelete(reading) {
     if (!window.confirm(`Delete your ${reading.slotLabel} reading?`)) return;
     try {
@@ -104,53 +125,23 @@ export default function Dashboard({ user, onLogout }) {
   }
 
   const metrics = analytics.metrics;
+  const hasData = Boolean(metrics?.summary?.count);
 
   return (
     <div className="dashboard">
       <AlertsBanner refreshKey={version} />
-      <section className="overview">
-        <div className="overview-head">
-          <div>
-            <p className="eyebrow">Your numbers</p>
-            <h2>The last 30 days</h2>
-          </div>
-          <button type="button" className="btn small" onClick={() => window.print()}>
-            Print report
-          </button>
-        </div>
-        <StatsCards summary={metrics?.summary} days={metrics?.days} unit={unit} />
-        <TimeInRangeBar summary={metrics?.summary} target={metrics?.target} unit={unit} />
-      </section>
+
+      {!loading && !hasData && <OnboardingCard onStartLogging={focusForm} />}
 
       <div className="layout">
-        <ForecastCard unit={unit} refreshKey={version} />
-        <EpisodesCard unit={unit} refreshKey={version} />
-      </div>
-
-      <section className="charts">
-        <AgpChart agp={analytics.agp} unit={unit} />
-        <GlucoseChart daily={metrics?.daily} target={metrics?.target} unit={unit} />
-      </section>
-
-      <section className="charts">
-        <SlotChart slots={metrics?.slots} unit={unit} />
-        <InsightsList insights={analytics.insights} />
-      </section>
-
-      <section className="charts">
-        <Heatmap
-          cells={analytics.heatmap}
-          days={90}
-          target={metrics?.target || { min: 70, max: 180 }}
-          unit={unit}
-        />
-        <Achievements data={analytics.achievements} />
-      </section>
-
-      <div className="layout">
-        <section className="card day-panel">
+        <section className="card day-panel" id="log-reading">
           <div className="day-head">
-            <h2>Your day</h2>
+            <div>
+              <h2>Log a reading</h2>
+              <p className="muted small">
+                {readings.length} of 4 slots logged · {formatDisplayDate(date)}
+              </p>
+            </div>
             <label className="date-picker">
               <span className="muted small">Date</span>
               <input
@@ -162,6 +153,8 @@ export default function Dashboard({ user, onLogout }) {
             </label>
           </div>
 
+          <SlotProgress readings={readings} unit={unit} onPick={handlePickSlot} />
+
           {error && (
             <p className="alert" role="alert">
               {error}
@@ -171,11 +164,17 @@ export default function Dashboard({ user, onLogout }) {
           <ReadingForm
             date={date}
             editing={editing}
+            readings={readings}
+            pickedSlot={pickedSlot}
             onSaved={() => {
               setEditing(null);
+              setPickedSlot(null);
               refresh();
             }}
-            onCancelEdit={() => setEditing(null)}
+            onCancelEdit={() => {
+              setEditing(null);
+              setPickedSlot(null);
+            }}
           />
 
           <ReadingList
@@ -194,6 +193,46 @@ export default function Dashboard({ user, onLogout }) {
           <ReportCard title="Monthly (previous month)" report={reports?.monthly} unit={unit} />
         </section>
       </div>
+
+      {hasData && (
+        <>
+          <section className="overview">
+            <div className="overview-head">
+              <h2>The last 30 days</h2>
+              <button type="button" className="btn small" onClick={() => window.print()}>
+                Print report
+              </button>
+            </div>
+            <StatsCards summary={metrics?.summary} days={metrics?.days} unit={unit} />
+            <TimeInRangeBar summary={metrics?.summary} target={metrics?.target} unit={unit} />
+          </section>
+
+          <div className="layout">
+            <ForecastCard unit={unit} refreshKey={version} />
+            <EpisodesCard unit={unit} refreshKey={version} />
+          </div>
+
+          <section className="charts">
+            <AgpChart agp={analytics.agp} unit={unit} />
+            <GlucoseChart daily={metrics?.daily} target={metrics?.target} unit={unit} />
+          </section>
+
+          <section className="charts">
+            <SlotChart slots={metrics?.slots} unit={unit} />
+            <InsightsList insights={analytics.insights} />
+          </section>
+
+          <section className="charts">
+            <Heatmap
+              cells={analytics.heatmap}
+              days={90}
+              target={metrics?.target || { min: 70, max: 180 }}
+              unit={unit}
+            />
+            <Achievements data={analytics.achievements} />
+          </section>
+        </>
+      )}
 
       <div className="layout">
         <IobCard refreshKey={version} />
