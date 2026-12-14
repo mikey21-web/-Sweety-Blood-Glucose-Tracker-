@@ -219,7 +219,7 @@ export default function Dashboard({ user, onLogout }) {
 
           <section className="charts">
             <SlotChart slots={metrics?.slots} unit={unit} />
-            <InsightsList insights={analytics.insights} />
+            <Achievements data={analytics.achievements} />
           </section>
 
           <section className="charts">
@@ -229,10 +229,20 @@ export default function Dashboard({ user, onLogout }) {
               target={metrics?.target || { min: 70, max: 180 }}
               unit={unit}
             />
-            <Achievements data={analytics.achievements} />
+            <InsightsList insights={analytics.insights} />
           </section>
         </>
       )}
+
+      <div className="layout">
+        <Timeline date={date} unit={unit} refreshKey={version} />
+        <TreatmentsPanel
+          date={date}
+          events={events}
+          onChanged={refresh}
+          onError={onLogout}
+        />
+      </div>
 
       <div className="layout">
         <IobCard refreshKey={version} />
@@ -240,17 +250,7 @@ export default function Dashboard({ user, onLogout }) {
       </div>
 
       <div className="layout">
-        <Timeline date={date} unit={unit} refreshKey={version} />
         <LabResults refreshKey={version} />
-      </div>
-
-      <div className="layout">
-        <TreatmentsPanel
-          date={date}
-          events={events}
-          onChanged={refresh}
-          onError={onLogout}
-        />
         <MealEstimator />
       </div>
     </div>

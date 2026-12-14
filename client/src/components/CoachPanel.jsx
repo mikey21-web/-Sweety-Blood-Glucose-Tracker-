@@ -4,7 +4,7 @@ import { api } from '../api.js';
 export default function CoachPanel() {
   const [suggestions, setSuggestions] = useState([]);
   const [messages, setMessages] = useState([
-    { role: 'coach', text: 'Hi! I read your own numbers and answer questions about them. Ask me anything below.' },
+    { role: 'coach', text: 'Ask about your numbers. I answer from your own last 30 days of readings.' },
   ]);
   const [question, setQuestion] = useState('');
   const [busy, setBusy] = useState(false);

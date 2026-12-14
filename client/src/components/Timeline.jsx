@@ -105,9 +105,9 @@ export default function Timeline({ date, unit, refreshKey }) {
               key={slot.hour}
               className="hour-cell"
               style={{ '--intensity': Math.min(1, slot.average / 260) }}
-              title={`${slot.hour}:00 · avg ${slot.average} mg/dl (${slot.count})`}
+              title={`${slot.hour}:00 · avg ${slot.average} mg/dl (${slot.count} readings)`}
             >
-              <span>{slot.hour}</span>
+              {slot.hour}
             </span>
           ))}
         </div>
@@ -125,10 +125,12 @@ export default function Timeline({ date, unit, refreshKey }) {
               <span className="log-time">{timeLabel(item.at)}</span>
               <span className="log-dot" aria-hidden="true" />
               <div className="log-body">
-                <strong>{item.title}</strong>
-                {item.value !== undefined && (
-                  <span className="log-value">{formatGlucose(item.value, unit)}</span>
-                )}
+                <p>
+                  <strong>{item.title}</strong>
+                  {item.value !== undefined && (
+                    <span className="log-value">{formatGlucose(item.value, unit)}</span>
+                  )}
+                </p>
                 {item.detail && <p className="muted small">{item.detail}</p>}
               </div>
             </li>

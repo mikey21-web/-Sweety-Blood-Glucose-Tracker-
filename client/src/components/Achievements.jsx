@@ -31,17 +31,18 @@ export default function Achievements({ data }) {
       </div>
 
       <ul className="badge-list">
-        {data.achievements.map((badge) => (
-          <li
-            key={badge.id}
-            className={badge.earned ? 'badge earned' : 'badge'}
-            title={badge.detail}
-          >
-            <span aria-hidden="true">{badge.earned ? '✓' : '○'}</span>
-            {badge.title}
-          </li>
-        ))}
+        {data.achievements
+          .filter((badge) => badge.earned)
+          .map((badge) => (
+            <li key={badge.id} className="badge earned" title={badge.detail}>
+              <span aria-hidden="true">✓</span>
+              {badge.title}
+            </li>
+          ))}
       </ul>
+      {data.total - data.earned > 0 && (
+        <p className="muted small">{data.total - data.earned} more to unlock.</p>
+      )}
     </section>
   );
 }

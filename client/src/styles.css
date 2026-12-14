@@ -1995,3 +1995,255 @@ textarea:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ---- coach ---- */
+
+.coach-card {
+  display: grid;
+  gap: 12px;
+}
+
+.coach-messages {
+  display: grid;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.coach-message {
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  max-width: 52ch;
+}
+
+.coach-message.coach {
+  background: var(--accent-soft);
+  color: var(--heading-text);
+  justify-self: start;
+}
+
+.coach-message.user {
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  justify-self: end;
+}
+
+.coach-message.error {
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+
+.coach-message.typing {
+  color: var(--muted-text);
+  font-style: italic;
+}
+
+.suggestion-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.suggestion-chip {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 5px 10px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--body-text);
+  cursor: pointer;
+}
+
+.suggestion-chip:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.suggestion-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---- timeline ---- */
+
+.timeline-card {
+  display: grid;
+  gap: 12px;
+}
+
+.hour-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.hour-cell {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  font-size: 0.64rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--heading-text);
+  background: rgba(47, 143, 82, calc(0.06 + var(--intensity, 0) * 0.55));
+}
+
+.timeline-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.log-item {
+  display: grid;
+  grid-template-columns: 3.6rem auto 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.log-item:last-child {
+  border-bottom: none;
+}
+
+.log-time {
+  font-size: 0.76rem;
+  color: var(--muted-text);
+  font-variant-numeric: tabular-nums;
+  padding-top: 2px;
+}
+
+.log-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 7px;
+  background: var(--accent);
+}
+
+.kind-insulin .log-dot {
+  background: var(--very-high);
+}
+
+.kind-carbs .log-dot {
+  background: var(--high);
+}
+
+.kind-medication .log-dot {
+  background: var(--in-range);
+}
+
+.kind-exercise .log-dot {
+  background: var(--success);
+}
+
+.log-body p {
+  margin: 0;
+}
+
+.log-body strong {
+  font-weight: 620;
+}
+
+.log-value {
+  margin-left: 6px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- card internals ---- */
+
+.forecast-card,
+.episodes-card,
+.iob-card,
+.labs-card {
+  display: grid;
+  gap: 12px;
+}
+
+.forecast-now {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.forecast-trend {
+  font-weight: 650;
+  font-size: 0.85rem;
+  color: var(--accent);
+}
+
+.iob-values {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.episode-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.episode-chip {
+  font-size: 0.8rem;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+}
+
+.episode-chip.low {
+  border-color: var(--low);
+}
+
+.episode-chip.high {
+  border-color: var(--high);
+}
+
+.lab-actions {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+.twofa-setup {
+  display: grid;
+  gap: 10px;
+}
+
+.theme-toggle {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.subhead {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--heading-text);
+  margin: 1.2rem 0 0.6rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.alert-banner-text {
+  flex: 1;
+}
