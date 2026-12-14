@@ -27,7 +27,15 @@ import TodayHero from '../components/TodayHero.jsx';
 
 const EMPTY_ANALYTICS = { metrics: null, agp: null, insights: null, heatmap: null, achievements: null };
 
+const TABS = [
+  { key: 'today', label: 'Today' },
+  { key: 'trends', label: 'Trends' },
+  { key: 'reports', label: 'Reports' },
+  { key: 'care', label: 'Care' },
+];
+
 export default function Dashboard({ user, onLogout }) {
+  const [tab, setTab] = useState('today');
   const [date, setDate] = useState(todayISO());
   const [readings, setReadings] = useState([]);
   const [events, setEvents] = useState([]);
@@ -130,132 +138,166 @@ export default function Dashboard({ user, onLogout }) {
 
   return (
     <div className="dashboard">
-      <AlertsBanner refreshKey={version} />
+      <div className="dashboard-tabs" role="tablist" aria-label="Dashboard sections">
+        {TABS.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.key}
+            className="dashboard-tab"
+            onClick={() => setTab(item.key)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
 
-      {!loading && !hasData && <OnboardingCard onStartLogging={focusForm} />}
+      {tab === 'today' && (
+        <>
+          <AlertsBanner refreshKey={version} />
 
-      {hasData && <TodayHero unit={unit} summary={metrics?.summary} />}
+          {!loading && !hasData && <OnboardingCard onStartLogging={focusForm} />}
 
-      <div className="layout">
-        <section className="card day-panel" id="log-reading">
-          <div className="day-head">
-            <div>
-              <h2>Log a reading</h2>
-              <p className="muted small">
-                {readings.length} of 4 slots logged · {formatDisplayDate(date)}
-              </p>
+          {hasData && <TodayHero unit={unit} summary={metrics?.summary} />}
+
+          <section className="card day-panel" id="log-reading">
+            <div className="day-head">
+              <div>
+                <h2>Log a reading</h2>
+                <p className="muted small">
+                  {readings.length} of 4 slots logged · {formatDisplayDate(date)}
+                </p>
+              </div>
+              <label className="date-picker">
+                <span className="muted small">Date</span>
+                <input
+                  type="date"
+                  value={date}
+                  max={todayISO()}
+                  onChange={(event) => setDate(event.target.value)}
+                />
+              </label>
             </div>
-            <label className="date-picker">
-              <span className="muted small">Date</span>
-              <input
-                type="date"
-                value={date}
-                max={todayISO()}
-                onChange={(event) => setDate(event.target.value)}
+
+            <SlotProgress readings={readings} unit={unit} onPick={handlePickSlot} />
+
+            {error && (
+              <p className="alert" role="alert">
+                {error}
+              </p>
+            )}
+
+            <ReadingForm
+              date={date}
+              editing={editing}
+              readings={readings}
+              pickedSlot={pickedSlot}
+              onSaved={() => {
+                setEditing(null);
+                setPickedSlot(null);
+                refresh();
+              }}
+              onCancelEdit={() => {
+                setEditing(null);
+                setPickedSlot(null);
+              }}
+            />
+
+            <ReadingList
+              readings={readings}
+              loading={loading}
+              editingId={editing?.id}
+              onEdit={setEditing}
+              onDelete={handleDelete}
+              unit={unit}
+            />
+          </section>
+        </>
+      )}
+
+      {tab === 'trends' &&
+        (hasData ? (
+          <>
+            <section className="overview">
+              <div className="overview-head">
+                <h2>The last 30 days</h2>
+                <button type="button" className="btn small" onClick={() => window.print()}>
+                  Print report
+                </button>
+              </div>
+              <StatsCards summary={metrics?.summary} days={metrics?.days} unit={unit} />
+              <TimeInRangeBar summary={metrics?.summary} target={metrics?.target} unit={unit} />
+            </section>
+
+            <div className="layout">
+              <ForecastCard unit={unit} refreshKey={version} />
+              <EpisodesCard unit={unit} refreshKey={version} />
+            </div>
+
+            <section className="charts">
+              <AgpChart agp={analytics.agp} unit={unit} />
+              <GlucoseChart daily={metrics?.daily} target={metrics?.target} unit={unit} />
+            </section>
+
+            <section className="charts">
+              <SlotChart slots={metrics?.slots} unit={unit} />
+              <Achievements data={analytics.achievements} />
+            </section>
+
+            <section className="charts">
+              <Heatmap
+                cells={analytics.heatmap}
+                days={90}
+                target={metrics?.target || { min: 70, max: 180 }}
+                unit={unit}
               />
-            </label>
-          </div>
-
-          <SlotProgress readings={readings} unit={unit} onPick={handlePickSlot} />
-
-          {error && (
-            <p className="alert" role="alert">
-              {error}
+              <InsightsList insights={analytics.insights} />
+            </section>
+          </>
+        ) : (
+          <div className="card empty-state-lg">
+            <h3>No trends yet</h3>
+            <p className="muted">
+              Log your first reading and this page fills with charts, streaks and insights.
             </p>
-          )}
+            <button type="button" className="btn primary" onClick={() => setTab('today')}>
+              Log a reading
+            </button>
+          </div>
+        ))}
 
-          <ReadingForm
-            date={date}
-            editing={editing}
-            readings={readings}
-            pickedSlot={pickedSlot}
-            onSaved={() => {
-              setEditing(null);
-              setPickedSlot(null);
-              refresh();
-            }}
-            onCancelEdit={() => {
-              setEditing(null);
-              setPickedSlot(null);
-            }}
-          />
-
-          <ReadingList
-            readings={readings}
-            loading={loading}
-            editingId={editing?.id}
-            onEdit={setEditing}
-            onDelete={handleDelete}
-            unit={unit}
-          />
-        </section>
-
+      {tab === 'reports' && (
         <section className="reports-panel">
           <ReportCard title="Daily report" report={reports?.daily} showReadings unit={unit} />
           <ReportCard title="Month-to-date" report={reports?.monthToDate} unit={unit} />
           <ReportCard title="Monthly (previous month)" report={reports?.monthly} unit={unit} />
         </section>
-      </div>
-
-      {hasData && (
-        <>
-          <section className="overview">
-            <div className="overview-head">
-              <h2>The last 30 days</h2>
-              <button type="button" className="btn small" onClick={() => window.print()}>
-                Print report
-              </button>
-            </div>
-            <StatsCards summary={metrics?.summary} days={metrics?.days} unit={unit} />
-            <TimeInRangeBar summary={metrics?.summary} target={metrics?.target} unit={unit} />
-          </section>
-
-          <div className="layout">
-            <ForecastCard unit={unit} refreshKey={version} />
-            <EpisodesCard unit={unit} refreshKey={version} />
-          </div>
-
-          <section className="charts">
-            <AgpChart agp={analytics.agp} unit={unit} />
-            <GlucoseChart daily={metrics?.daily} target={metrics?.target} unit={unit} />
-          </section>
-
-          <section className="charts">
-            <SlotChart slots={metrics?.slots} unit={unit} />
-            <Achievements data={analytics.achievements} />
-          </section>
-
-          <section className="charts">
-            <Heatmap
-              cells={analytics.heatmap}
-              days={90}
-              target={metrics?.target || { min: 70, max: 180 }}
-              unit={unit}
-            />
-            <InsightsList insights={analytics.insights} />
-          </section>
-        </>
       )}
 
-      <div className="layout">
-        <Timeline date={date} unit={unit} refreshKey={version} />
-        <TreatmentsPanel
-          date={date}
-          events={events}
-          onChanged={refresh}
-          onError={onLogout}
-        />
-      </div>
+      {tab === 'care' && (
+        <>
+          <div className="layout">
+            <Timeline date={date} unit={unit} refreshKey={version} />
+            <TreatmentsPanel
+              date={date}
+              events={events}
+              onChanged={refresh}
+              onError={onLogout}
+            />
+          </div>
 
-      <div className="layout">
-        <IobCard refreshKey={version} />
-        <CoachPanel />
-      </div>
+          <div className="layout">
+            <IobCard refreshKey={version} />
+            <CoachPanel />
+          </div>
 
-      <div className="layout">
-        <LabResults refreshKey={version} />
-        <MealEstimator />
-      </div>
+          <div className="layout">
+            <LabResults refreshKey={version} />
+            <MealEstimator />
+          </div>
+        </>
+      )}
     </div>
   );
 }

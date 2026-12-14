@@ -2307,3 +2307,43 @@ textarea:focus-visible {
   font-variant-numeric: tabular-nums;
   color: var(--heading-text);
 }
+
+/* ---- dashboard tabs ---- */
+
+.dashboard-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  width: fit-content;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+.dashboard-tab {
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 620;
+  padding: 7px 16px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted-text);
+  cursor: pointer;
+}
+
+.dashboard-tab:hover {
+  color: var(--heading-text);
+}
+
+.dashboard-tab[aria-selected='true'] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.empty-state-lg {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  padding: 2rem;
+}
