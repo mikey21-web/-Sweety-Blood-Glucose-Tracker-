@@ -29,6 +29,28 @@ export function formatGlucose(value, unit) {
   return `${converted} ${unitLabel(unit)}`;
 }
 
+// Clinical colour tone for a glucose value, using the same thresholds as the
+// server's time-in-range buckets (or a personal target when provided).
+export function glucoseTone(value, target) {
+  if (value === null || value === undefined) return 'neutral';
+  const min = target?.min ?? 70;
+  const max = target?.max ?? 180;
+  if (value < 54) return 'very-low';
+  if (value < min) return 'low';
+  if (value <= max) return 'in';
+  if (value <= 250) return 'high';
+  return 'very-high';
+}
+
+export const TONE_LABELS = {
+  'very-low': 'Very low',
+  low: 'Low',
+  in: 'In range',
+  high: 'High',
+  'very-high': 'Very high',
+  neutral: 'No data',
+};
+
 export function formatShortDate(iso) {
   const [, month, day] = iso.split('-').map(Number);
   return `${day} ${MONTHS[month - 1]}`;

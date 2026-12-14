@@ -161,7 +161,14 @@ export default function Dashboard({ user, onLogout }) {
             <OnboardingCard onStartLogging={focusForm} onOpenTab={setTab} />
           )}
 
-          {hasData && <TodayHero unit={unit} summary={metrics?.summary} />}
+          {hasData && (
+            <TodayHero
+              unit={unit}
+              summary={metrics?.summary}
+              daily={metrics?.daily}
+              target={metrics?.target}
+            />
+          )}
 
           <section className="card day-panel" id="log-reading">
             <div className="day-head">
@@ -182,7 +189,12 @@ export default function Dashboard({ user, onLogout }) {
               </label>
             </div>
 
-            <SlotProgress readings={readings} unit={unit} onPick={handlePickSlot} />
+            <SlotProgress
+              readings={readings}
+              unit={unit}
+              target={metrics?.target}
+              onPick={handlePickSlot}
+            />
 
             {error && (
               <p className="alert" role="alert">
@@ -213,6 +225,7 @@ export default function Dashboard({ user, onLogout }) {
               onEdit={setEditing}
               onDelete={handleDelete}
               unit={unit}
+              target={metrics?.target}
             />
           </section>
         </>

@@ -1,6 +1,6 @@
-import { SLOTS, formatGlucose } from '../utils.js';
+import { SLOTS, formatGlucose, glucoseTone } from '../utils.js';
 
-export default function SlotProgress({ readings, unit, onPick }) {
+export default function SlotProgress({ readings, unit, target, onPick }) {
   const bySlot = new Map(readings.map((reading) => [reading.slot, reading]));
 
   return (
@@ -20,7 +20,7 @@ export default function SlotProgress({ readings, unit, onPick }) {
               }
             >
               <span className="slot-chip-name">{slot.short}</span>
-              <span className="slot-chip-value">
+              <span className={`slot-chip-value ${reading ? `tone-${glucoseTone(reading.value, target)}` : ''}`}>
                 {reading ? formatGlucose(reading.value, unit) : 'Add'}
               </span>
             </button>

@@ -1,3 +1,4 @@
+// deslop-ignore-file 24 - one consistent hand-built stroke icon set
 const PATHS = {
   activity: (
     <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
@@ -165,3 +166,4 @@ export default function Icon({ name, size = 20, className = '', strokeWidth = 1.
     </svg>
   );
 }
+

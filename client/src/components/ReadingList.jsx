@@ -1,6 +1,6 @@
-import { formatGlucose } from '../utils.js';
+import { formatGlucose, glucoseTone } from '../utils.js';
 
-export default function ReadingList({ readings, loading, editingId, onEdit, onDelete, unit }) {
+export default function ReadingList({ readings, loading, editingId, onEdit, onDelete, unit, target }) {
   return (
     <div className="reading-list">
       <h3>Readings for this day</h3>
@@ -27,7 +27,9 @@ export default function ReadingList({ readings, loading, editingId, onEdit, onDe
               <div className="reading-main">
                 <div>
                   <span className="slot-name">{reading.slotLabel}</span>
-                  <span className="reading-value">{formatGlucose(reading.value, unit)}</span>
+                  <span className={`reading-value tone-${glucoseTone(reading.value, target)}`}>
+                    {formatGlucose(reading.value, unit)}
+                  </span>
                 </div>
                 {reading.notes && <p className="reading-notes">{reading.notes}</p>}
               </div>
