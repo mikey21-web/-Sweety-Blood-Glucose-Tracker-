@@ -4,6 +4,8 @@ A product-grade diabetes tracking web app: patients log readings and treatments,
 
 Built with **Node.js + Express**, **PostgreSQL**, **React (Vite)**, **Redis** and **BullMQ**.
 
+**Live demo:** https://client-ten-iota-89.vercel.app · API: https://server-eta-livid-90.vercel.app/api/health · Demo accounts below (`demo@sweety.app` / `Demo1234!`).
+
 ![Dashboard](docs/screenshots/02-dashboard.png)
 
 ## The problem it solves
@@ -318,7 +320,7 @@ Fingerstick readings have no clock time, so for the AGP each slot is assumed at 
 ## Tests
 
 ```bash
-cd server && npm test    # 101 tests: validation, stats, clinical, imports, FHIR, live API
+cd server && npm test    # 143 tests: validation, stats, clinical, imports, FHIR, live API
 cd client && npm test    # 12 tests: reading form, insights, TIR bar, unit helpers
 ```
 
@@ -374,7 +376,7 @@ Measured on this machine (Windows, Node 25, PostgreSQL 16 + Redis 7 in Docker, A
 
 Cache effect (single cold vs warm): daily report **23.7 ms → ~13 ms**; analytics metrics **51.6 ms → ~15 ms** (≈3×). The gap grows with data size – a CGM user adds ~288 points/day, and the analytics endpoints aggregate every point.
 
-Frontend metrics: production build **~0.6 s**, initial JS **268 kB (85 kB gzip)**, charts split into a lazy **410 kB** chunk, and every page is lazy-loaded (History 4 kB, Profile 11 kB, Dashboard 77 kB). Server test suite: 101 tests in ~4.5 s. Client: 12 tests in ~5 s.
+Frontend metrics: production build **~0.6 s**, initial JS **268 kB (85 kB gzip)**, charts split into a lazy **410 kB** chunk, and every page is lazy-loaded (History 4 kB, Profile 11 kB, Dashboard 77 kB). Server test suite: 143 tests in ~6 s with a local database. Client: 12 tests in ~5 s.
 
 Why it stays efficient as data grows:
 
