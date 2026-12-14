@@ -21,14 +21,33 @@ export default function Layout({ user, onLogout }) {
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
-  const navItems = [
-    { to: '/', label: 'Today', icon: 'activity', end: true },
-    { to: '/history', label: 'History', icon: 'clock' },
-    { to: '/clinic', label: 'Clinic', icon: 'shield' },
-    { to: '/data', label: 'Import & export', icon: 'database' },
-    { to: '/profile', label: 'Profile', icon: 'user' },
+  const groups = [
+    {
+      title: 'Menu',
+      items: [
+        { to: '/', label: 'Today', icon: 'activity', end: true },
+        { to: '/history', label: 'History', icon: 'clock' },
+      ],
+    },
+    {
+      title: 'Care',
+      items: [
+        { to: '/clinic', label: 'Clinic', icon: 'shield' },
+        ...(user.role === 'doctor'
+          ? [{ to: '/doctor', label: 'Patients', icon: 'patients' }]
+          : []),
+      ],
+    },
+    {
+      title: 'Data',
+      items: [{ to: '/data', label: 'Import & export', icon: 'database' }],
+    },
+    {
+      title: 'Account',
+      items: [{ to: '/profile', label: 'Profile', icon: 'user' }],
+    },
   ];
-  if (user.role === 'doctor') navItems.push({ to: '/doctor', label: 'Patients', icon: 'patients' });
+  const navItems = groups.flatMap((group) => group.items);
 
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
   const themeLabel = theme === 'dark' ? 'Light mode' : 'Dark mode';
@@ -44,16 +63,21 @@ export default function Layout({ user, onLogout }) {
         </div>
 
         <nav className="side-nav" aria-label="Main">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
-            >
-              <Icon name={item.icon} size={18} />
-              <span>{item.label}</span>
-            </NavLink>
+          {groups.map((group) => (
+            <div className="nav-group" key={group.title}>
+              <span className="nav-group-title">{group.title}</span>
+              {group.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+                >
+                  <Icon name={item.icon} size={18} />
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
 

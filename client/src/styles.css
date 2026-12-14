@@ -2347,3 +2347,56 @@ textarea:focus-visible {
   justify-items: start;
   padding: 2rem;
 }
+
+/* ---- grouped sidebar ---- */
+
+.side-nav {
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+}
+
+.nav-group {
+  display: grid;
+  gap: 2px;
+}
+
+.nav-group-title {
+  padding: 0 0.75rem 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 680;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-text);
+}
+
+/* ---- metric status ---- */
+
+.metric-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted-text);
+}
+
+.metric-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--control-border);
+}
+
+.status-good .status-dot {
+  background: var(--in-range);
+}
+
+.status-warn .status-dot {
+  background: var(--high);
+}
